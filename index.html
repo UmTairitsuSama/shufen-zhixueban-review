@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数分智学伴 · 微积分学习与练习</title>
+  <meta name="description" content="通过图像理解微积分，按章节练习，用分步提示和错题重练检查理解。">
+  <link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/learning.css">
+  <script>
+    // 答辩期临时限流代理地址（部署 worker/proxy-worker.js 后填入；留空时支持在右上角 API 设置中填写或使用个人 Key）
+    window.SX_PROXY_URL = "";
+    window.MathJax = {
+      tex: {
+        inlineMath: [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]]
+      },
+      svg: { fontCache: "local" },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="assets/mathjax/es5/tex-svg.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#home" data-scroll="home">
+        <div class="brand-mark">∑</div>
+        <div>
+          <span>数分智学伴</span>
+        </div>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <button data-scroll="home" class="active">首页</button>
+        <button data-scroll="nav">章节学习</button>
+        <button data-scroll="chat">练习与答疑</button>
+        <button data-scroll="review">错题本<span id="due-count"></span></button>
+        <a class="nav-link review-guide-nav" href="review-guide.html">复习学案</a>
+      </nav>
+      <div class="topbar-right">
+        <span id="channel-pill" class="status-pill" title="当前模型连接通道状态">
+          <span class="status-dot"></span>
+          <span id="channel-text">检测通道…</span>
+        </span>
+        <button id="theme-btn" class="icon-btn" type="button" title="切换日间书卷 / 夜间护眼主题">🌙 护眼</button>
+        <button id="settings-btn" class="icon-btn" type="button">AI 设置</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="shell">
+      <div class="hero">
+        <div class="welcome">
+          <div class="eyebrow">工科数学分析　/　单变量微积分</div>
+          <h1>今天想练<span>什么？</span></h1>
+          <p class="hero-lead">卡住时看一步提示，做完再对照解法。</p>
+          <form id="search-form" role="search">
+            <svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="home-search" aria-label="搜索章节或练习" placeholder="搜知识点、题目或章号" maxlength="80">
+            <button class="btn primary">搜索</button>
+          </form>
+          <div class="popular">常用
+            <button data-find="极限">极限</button><button data-find="中值定理">中值定理</button><button data-find="泰勒">泰勒</button><button data-find="积分">积分</button>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="hero-demo-ch13">做一道入门题 →</button>
+            <button class="btn secondary" id="hero-start">向助教提问</button>
+            <a class="btn gold" href="review-guide.html">期末复习学案</a>
+          </div>
+          <div id="home-progress" class="home-progress"></div>
+        </div>
+        <!-- 互动几何直觉卡片：拉格朗日中值定理（可拖动切点 c） -->
+        <div class="mvt-card" aria-label="拉格朗日中值定理交互几何直觉">
+          <div class="mvt-head">
+            <div>
+              <h2 class="mvt-title">让切线与割线平行</h2>
+              <p class="mvt-sub">拖动切点，观察 <em>y = x²</em> 的斜率。</p>
+            </div>
+            <button id="mvt-try-a1" class="btn sm secondary">练这题 →</button>
+          </div>
+          <div class="mvt-svg-wrap">
+            <svg id="mvt-svg" viewBox="0 0 420 230" role="img" aria-label="y=x^2 在 [1,5] 上的割线与动切线示意">
+              <!-- 背景网格 -->
+              <g stroke="#E3DCCD" stroke-width="1" stroke-dasharray="3 3">
+                <line x1="50" y1="30" x2="390" y2="30"/>
+                <line x1="50" y1="80" x2="390" y2="80"/>
+                <line x1="50" y1="130" x2="390" y2="130"/>
+                <line x1="50" y1="180" x2="390" y2="180"/>
+                <line x1="110" y1="20" x2="110" y2="200"/>
+                <line x1="170" y1="20" x2="170" y2="200"/>
+                <line x1="230" y1="20" x2="230" y2="200"/>
+                <line x1="290" y1="20" x2="290" y2="200"/>
+                <line x1="350" y1="20" x2="350" y2="200"/>
+              </g>
+              <!-- 坐标轴 -->
+              <line x1="42" y1="196" x2="398" y2="196" stroke="#5C6B75" stroke-width="1.5"/>
+              <line x1="50" y1="204" x2="50" y2="16" stroke="#5C6B75" stroke-width="1.5"/>
+              <text x="394" y="213" font-size="11" fill="#5C6B75">x</text>
+              <text x="34" y="22" font-size="11" fill="#5C6B75">y</text>
+              <!-- x 刻度 1..5 -->
+              <text x="106" y="213" font-size="11" fill="#5C6B75">1</text>
+              <text x="166" y="213" font-size="11" fill="#5C6B75">2</text>
+              <text x="226" y="213" font-size="11" fill="#1D4E6F" font-weight="700">3</text>
+              <text x="286" y="213" font-size="11" fill="#5C6B75">4</text>
+              <text x="346" y="213" font-size="11" fill="#5C6B75">5</text>
+              <!-- 曲线 y=x^2 (x in [0.4, 5.2]) -->
+              <path id="mvt-curve" fill="none" stroke="#1D4E6F" stroke-width="2.6"/>
+              <!-- 割线 (1,1)-(5,25) -->
+              <line id="mvt-secant" stroke="#A37B3C" stroke-width="2.2" stroke-dasharray="6 4"/>
+              <g font-size="12" font-weight="600">
+                <path d="M66 32h24" stroke="#b47824" stroke-width="2.5" stroke-dasharray="5 3"/>
+                <text x="97" y="36" fill="#87550a">割线　斜率 6</text>
+                <path d="M66 55h24" stroke="#bf4537" stroke-width="2.5" id="tan-key"/>
+                <text x="97" y="59" fill="#a3382e" id="tan-label">切线</text>
+              </g>
+              <!-- 动切线 -->
+              <line id="mvt-tangent" stroke="#B84A39" stroke-width="2.4"/>
+              <!-- 辅助垂线 -->
+              <line id="mvt-drop" stroke="#5C6B75" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <!-- 端点与动点 -->
+              <circle id="mvt-p1" r="4.5" fill="#A37B3C"/>
+              <circle id="mvt-p2" r="4.5" fill="#A37B3C"/>
+              <circle id="mvt-pc" r="6" fill="#B84A39" stroke="#FFFDF9" stroke-width="2"/>
+              <text id="mvt-clabel" text-anchor="middle" font-size="12" font-weight="700" fill="#B84A39"></text>
+            </svg>
+          </div>
+          <div class="mvt-controls">
+            <div class="mvt-slider-row">
+              <label for="mvt-slider">切点 <em>c</em></label>
+              <input id="mvt-slider" type="range" min="1.05" max="4.95" step="0.05" value="2.1">
+              <strong id="mvt-c-val">2.10</strong>
+            </div>
+            <div class="mvt-readout">
+              <span>切线斜率　<em>f</em>′(<em>c</em>) = 2<em>c</em> = <strong id="mvt-slope-val">4.20</strong></span>
+              <span id="mvt-status" role="status"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="pathways">
+        <div class="section-head">
+          <div><h2>从常见难点入手</h2><p class="section-intro">每题有三步提示和解题要点，可以离线完成。</p></div>
+          <button class="btn ghost sm" data-scroll="nav">全部 37 章 →</button>
+        </div>
+        <div class="paths">
+          <button class="path" data-load-qid="ch02-ex11">
+            <svg viewBox="0 0 88 68"><path d="M4 60L83 7"/><circle cx="44" cy="33" r="5"/></svg>
+            <small>第 2 章 · 连续性</small><strong>补上断点后一定可导吗？</strong><span>用差商验证你的判断 →</span>
+          </button>
+          <button class="path" data-load-qid="ch04-chain">
+            <svg viewBox="0 0 88 68"><path d="M5 9Q44 110 83 9"/><path d="M33 61L86 16" stroke-dasharray="4 3"/></svg>
+            <small>第 4 章 · 链式法则</small><strong>求导时漏乘了哪一项？</strong><span>拆分内层函数与外层函数 →</span>
+          </button>
+          <button class="path" data-load-qid="ch08-ex81">
+            <svg viewBox="0 0 88 68"><path d="M5 64Q14 18 82 12"/><path d="M3 42L80 3" stroke-dasharray="4 3"/></svg>
+            <small>第 8 章 · 线性近似</small><strong>根号的估算值偏大吗？</strong><span>从切线位置判断误差方向 →</span>
+          </button>
+          <button class="path" data-load-qid="ch32-lhopital">
+            <svg viewBox="0 0 88 68"><path d="M6 5L44 58L82 5"/><circle cx="44" cy="58" r="4"/></svg>
+            <small>第 32 章 · 洛必达法则</small><strong>点处不可导，还能用吗？</strong><span>检查去心邻域内的条件 →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 期末复习学案专栏（点击进入独立子页面像正常网页一样直接阅读） -->
+      <section class="pathways" id="final-study-guide" aria-label="期末复习学案专栏">
+        <div class="section-head">
+          <div>
+            <h2>复习学案</h2>
+            <p class="section-intro">《数学分析期末复习学案》（工科数学分析上 · 448 题 + 15 段通俗精讲），点击即可进入网页直接阅读。</p>
+          </div>
+          <a class="btn ghost sm" href="review-guide.html">进入在线阅读 →</a>
+        </div>
+        <div class="review-guide-spotlight">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="badge ok">原生网页流式阅读 · 448 题交互解析</span>
+              <span class="badge gold">CC BY-NC-SA 4.0 非商业共享</span>
+            </div>
+            <h3>《数学分析期末复习学案》· 零基础预习与期末专题复习双轨手册</h3>
+            <p class="hint" style="font-size:13.5px;line-height:1.68;margin:0">
+              第 1～2 章拆分为 13 个高频真题专题直入刷题；第 3～4 章通俗精讲积分与常微分方程并配高清矢量图与速查卡；每道题支持就地展开「提示①」「提示②」与「规范解答与错因」，卷末附 2024–2025 A 卷（预留卷 21）裸考自测。
+            </p>
+            <div class="review-guide-pills">
+              <a class="section-link" href="review-guide.html#guide">7天/3天冲刺表 ↗</a>
+              <a class="section-link" href="review-guide.html#ch01">第 1 章 极限与连续 ↗</a>
+              <a class="section-link" href="review-guide.html#ch02">第 2 章 一元微分学 ↗</a>
+              <a class="section-link" href="review-guide.html#ch03">第 3 章 一元积分学 ↗</a>
+              <a class="section-link" href="review-guide.html#ch04">第 4 章 常微分方程 ↗</a>
+              <a class="section-link" href="review-guide.html#reserve">预留卷 21 全真自测 ↗</a>
+            </div>
+          </div>
+          <div class="review-guide-cta">
+            <a class="btn primary" href="review-guide.html">📖 在线阅读复习学案</a>
+            <a class="btn ghost sm" href="review-guide.html#paper-index">按原卷查题总索引（卷 14～34） ↗</a>
+            <div class="hint" style="text-align:center">在线阅读 · <strong>provided by: songqi</strong></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 全书知识导航（MIT 18.01 第 0–36 章） -->
+    <section id="nav" class="shell section hidden">
+      <div class="section-head">
+        <div>
+          <h2>章节学习</h2>
+          <p class="section-intro">按章节看图解，或选一道基础、提高、挑战题。复习章的模拟卷可在原学案中查看。</p>
+        </div>
+        <a class="btn sm secondary" href="https://umtairitsusama.github.io/mit-18-01-chinese-study-guide/" target="_blank" rel="noopener">整本学案 ↗</a>
+      </div>
+      <div class="searchline"><input id="chapter-search" type="search" aria-label="搜索全书" placeholder="搜索章节、知识点或题目" maxlength="80"><span id="result-count" role="status"></span></div>
+      <div id="unit-tabs" class="unit-tabs"></div>
+      <div id="chapter-grid" class="chapter-grid"></div>
+    </section>
+
+    <!-- 智能问答两栏工作台 -->
+    <section id="chat" class="shell section hidden">
+      <div class="workspace">
+        <!-- 左侧：主对话区 -->
+        <div class="panel chat-panel">
+          <div class="panel-head">
+            <div>
+              <h3>练习与答疑</h3>
+            </div>
+            <div class="tools">
+              <button class="btn xs ghost" id="export-chat">导出</button>
+              <button class="btn xs ghost" id="clear-chat">清空对话</button>
+              <span id="status-tag" class="badge">就绪</span>
+            </div>
+          </div>
+          <div id="offline-banner" class="offline-banner hidden">
+            <span>本地可练习、查解法。答疑和步骤批改需连接 AI。</span>
+            <button id="offline-open-settings" class="btn xs ghost">连接 AI</button>
+          </div>
+          <div class="modebar" id="modes"></div>
+          <div id="question" class="hidden"></div>
+          <div class="phone-tools"><button data-pane="bank">选题</button><button data-pane="guide">读学案</button><button data-pane="scratch">自查与草稿</button></div>
+          <div id="return-banner" class="return-banner hidden">
+            <span id="return-banner-text">📖 已保留当前题干与草稿，你可以直接回到这一步继续作答。</span>
+            <button id="return-banner-close" class="btn xs ghost" type="button">知道了</button>
+          </div>
+
+          <div class="chat-resize-handle" data-chat-resize="top" role="separator" tabindex="0"
+            aria-label="调整聊天区高度（上边界）" aria-orientation="horizontal" aria-controls="chatlog"
+            title="向上拖动可扩大聊天区"></div>
+          <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-label="对话记录"></div>
+          <div class="chat-resize-handle" data-chat-resize="bottom" role="separator" tabindex="0"
+            aria-label="调整聊天区高度（下边界）" aria-orientation="horizontal" aria-controls="chatlog"
+            title="向下拖动可扩大聊天区"></div>
+
+          <div id="thinking" class="thinking hidden">
+            <span id="thinking-text">● 正在实时推理与核验步骤…</span>
+            <button id="stop-btn" class="btn xs danger" type="button">■ 停止生成</button>
+          </div>
+
+          <div class="composer" id="composer">
+            <!-- LaTeX 快捷符号工具条 -->
+            <details class="symbols"><summary>插入公式符号</summary><div class="latex-toolbar" aria-label="LaTeX 常用数学符号快捷栏">
+              <span>符号快插：</span>
+              <button type="button" class="sym-btn" data-insert="\lim_{x\to 0}">lim</button>
+              <button type="button" class="sym-btn" data-insert="\to ">→</button>
+              <button type="button" class="sym-btn" data-insert="\infty">∞</button>
+              <button type="button" class="sym-btn" data-insert="\varepsilon">ε</button>
+              <button type="button" class="sym-btn" data-insert="\delta">δ</button>
+              <button type="button" class="sym-btn" data-insert="\frac{}{}">分数</button>
+              <button type="button" class="sym-btn" data-insert="\sqrt{}">√</button>
+              <button type="button" class="sym-btn" data-insert="x^2">x²</button>
+              <button type="button" class="sym-btn" data-insert="\int_{}^{}">∫</button>
+              <button type="button" class="sym-btn" data-insert="\sum_{n=1}^{\infty}">∑</button>
+              <button type="button" class="sym-btn" data-insert="\le ">≤</button>
+              <button type="button" class="sym-btn" data-insert="\ne ">≠</button>
+            </div>
+
+            </details>
+            <!-- 独立最终答案栏（载入有标准答案的母题时自动展开，杜绝整段抓数误判） -->
+            <div id="final-answer-box" class="final-answer-box hidden">
+              <label for="final-answer-input">最终答案</label>
+              <input id="final-answer-input" type="text" maxlength="180" placeholder="填写数值、分数或表达式">
+            </div>
+            <div id="concept-check"></div>
+            <div id="attach-list" class="attach-list hidden"></div>
+
+            <textarea id="input" maxlength="4000" aria-label="输入题目、解题过程或追问"
+              placeholder="写下你的问题或推理过程…"></textarea>
+            <div class="compose-row">
+              <div class="compose-left">
+                <button type="button" id="attach-btn" class="btn xs ghost" title="上传文字型 PDF（或支持视觉模型时传图片）">📎 PDF / 图片</button>
+                <input type="file" id="file-input" accept="image/*,.pdf" multiple hidden>
+                <span class="hint" id="vision-hint">文字型 PDF 自动提取文本；纯文本通道暂不解析图片</span>
+              </div>
+              <div class="compose-right">
+                <span class="hint">Enter 发送 · Shift+Enter 换行</span>
+                <button class="btn primary sm" id="send" type="button">发送</button>
+              </div>
+            </div>
+
+            <div class="quick-row">
+              <button class="quick-btn" id="hint-btn">提示 1/3</button>
+              <button class="quick-btn" id="solution">看解法</button>
+              <button class="quick-btn" id="similar">下一题</button>
+              <button class="quick-btn" id="collect">加入错题本</button>
+              <button class="quick-btn" id="quick-grade-btn">批改步骤</button>
+            </div>
+          </div>
+        </div>
+        <aside class="panel side-panel" aria-label="学习工具">
+          <div class="side-tabs">
+            <button class="side-tab active" data-side-tab="guide">学案</button>
+            <button class="side-tab" data-side-tab="bank">题库</button>
+            <button class="side-tab" data-side-tab="scratch">自查与草稿</button>
+          </div>
+          <button class="back-chat btn secondary sm">返回作答 ↑</button>
+          <!-- Tab 1: 站内学案伴读抽屉 -->
+          <div id="side-pane-guide" class="side-body">
+            <label for="guide-chapter-select" class="hint" style="display:block;margin-bottom:5px">选择学案章节</label>
+            <select id="guide-chapter-select" class="guide-select"></select>
+            <div id="guide-drawer-content"></div>
+          </div>
+
+          <!-- Tab 2: 真实双源题库 -->
+          <div id="side-pane-bank" class="side-body hidden">
+            <div class="bank-source-switch">
+              <button id="bank-src-core" class="btn xs primary" type="button">精选题</button>
+              <button id="bank-src-guide" class="btn xs ghost" type="button">学案 356 题</button>
+              <button id="load-random" class="btn xs secondary" type="button" style="margin-left:auto">随机抽题</button>
+            </div>
+            <select class="guide-select hidden" aria-label="按章选题" id="bank-chapter"></select>
+            <div class="bank-filters"><select class="guide-select" aria-label="选择难度" id="level"><option value="">全部难度</option><option>基础</option><option>中档</option><option>挑战</option></select><label><input type="checkbox" id="check-only"> 可本地核对</label></div>
+            <div id="bank-chips" class="chips"></div>
+            <input id="bank-search" aria-label="在题库内搜索" class="bank-search" placeholder="搜索知识点、章号或题干（如 中值、洛必达、ch13）">
+            <div id="bank-list" class="bank-list"></div>
+            <button id="bank-more" class="btn xs ghost hidden" type="button" style="width:100%;margin-top:10px">显示更多</button>
+          </div>
+
+          <!-- Tab 3: 本题草稿与条件自查 -->
+          <div id="side-pane-scratch" class="side-body hidden">
+            <div id="scratch-content"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 错题复盘与迁移验证 -->
+    <section id="review" class="shell section hidden">
+      <div class="section-head">
+        <div>
+          <h2>错题本</h2>
+            <p class="section-intro">先重做原题，再换一道题检验。自评和系统核验分开记录，仅保存在当前浏览器。</p>
+          </div>
+          <div class="tools">
+          <button class="btn sm secondary" id="export-records" type="button">导出复习笔记</button>
+          <button class="btn sm ghost" id="clear-wrong" type="button">清空学习记录</button>
+        </div>
+      </div>
+      <div id="review-container"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <div><strong>数分智学伴</strong> · 北京邮电大学《工科数学分析》数智实践大作业（选题 C1） · <strong>provided by: songqi</strong></div>
+      <div>融合教材：《MIT 18.01 单变量微积分中文自学学案》（作者署名 UmTairstsuSama（Songqi），改编自 MIT OCW 18.01 David Jerison Fall 2006，遵循 CC BY-NC-SA 4.0；中文自编解答非 MIT 官方答案）</div>
+    </div>
+  </footer>
+
+  <!-- 页面右下角固定作者标识 -->
+  <div class="author-badge" aria-label="作者标识">provided by: songqi</div>
+
+  <!-- API 设置与公共机隐私管理弹窗 -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-box">
+      <h3 id="settings-title">连接 AI 助教</h3>
+      <p class="hint">本地练习无需配置。联网后，问题、近期对话与所选附件将发送到你配置的服务，请先移除个人信息。请只使用可信地址，个人密钥仅在本标签页会话中保存。个人密钥优先于代理。</p>
+      <label>教学代理地址（可选）
+        <input id="set-proxy" type="url" placeholder="例如 https://shufen-zhixueban-proxy.xxx.workers.dev">
+      </label>
+      <label>个人 API Key（可选，留空优先走演示代理）
+        <input id="set-key" type="password" autocomplete="off" placeholder="sk-...（仅存本地，公共机使用后请点击下方清除）">
+      </label>
+      <label>Base URL（自定义 Key 时生效）
+        <input id="set-base" type="url" placeholder="https://api.deepseek.com">
+      </label>
+      <label>模型名称（自定义 Key 时生效，默认 deepseek-flash）
+        <input id="set-model" type="text" placeholder="deepseek-flash">
+      </label>
+      <label><input id="set-vision" type="checkbox" style="width:auto"> 此模型支持图片输入（自定义模型名称时可手动启用，DeepSeek 文本模型请保持关闭）</label>
+      <div class="modal-actions">
+        <button id="set-save" class="btn primary sm" type="button">保存设置</button>
+        <button id="set-reset" class="btn secondary sm" type="button">恢复默认</button>
+        <button id="set-wipe-all" class="btn danger sm" type="button">清除密钥与学习数据</button>
+        <button id="set-close" class="btn ghost sm" type="button" style="margin-left:auto">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG 插图灯箱放大 -->
+  <div id="img-lightbox" class="img-lightbox hidden" title="点击任意处关闭">
+    <img id="lightbox-img" src="" alt="学案高清几何插图放大预览">
+  </div>
+
+  <!-- 零构建模块化脚本 -->
+  <script src="js/study-guide-index.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/question-bank.js"></script>
+  <script src="js/grader.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
